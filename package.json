@@ -2,7 +2,8 @@
   "name": "ad-lago-site",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "lint": "eslint ." },
+  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "lint": "eslint app next.config.ts eslint.config.mjs" },
   "dependencies": { "@supabase/ssr": "^0.6.1", "@supabase/supabase-js": "^2.49.1", "framer-motion": "^12.4.7", "lucide-react": "^0.468.0", "next": "^15.2.0", "react": "^19.0.0", "react-dom": "^19.0.0" },
-  "devDependencies": { "@types/node": "^22.13.4", "@types/react": "^19.0.8", "@types/react-dom": "^19.0.3", "typescript": "^5.7.3", "tailwindcss": "^4.0.9", "@tailwindcss/postcss": "^4.0.9", "eslint": "^9.19.0", "eslint-config-next": "^15.2.0" }
+  "devDependencies": { "@types/node": "^22.13.4", "@types/react": "^19.0.8", "@types/react-dom": "^19.0.3", "typescript": "^5.7.3", "tailwindcss": "^4.0.9", "@tailwindcss/postcss": "^4.0.9", "eslint": "^9.19.0", "eslint-config-next": "^15.2.0" },
+  "overrides": { "postcss": "^8.5.32" }
 }

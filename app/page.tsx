@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, Heart, MapPin, Menu, Play, X } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 
-type PublishedContent = { id: string; kind: string; title: string; body: Record<string, string>; image_path: string | null };
+type PublishedContent = { id: string; kind: string; title: string; body: Record<string, string>; image_path: string | null; image_url?: string | null };
 type ServiceSchedule = { day: string; label?: string; time: string; description: string };
 const defaultServices: ServiceSchedule[] = [
   { day: "DOMINGO", label: "MANHÃ", time: "10h", description: "Culto de celebração" },
@@ -35,14 +35,23 @@ export default function Home() {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) return;
     const client = createClient(url, key, { auth: { persistSession: false } });
-    client.from("content").select("id,kind,title,body,image_path").eq("published", true).order("created_at", { ascending: false }).then(async ({ data }) => {
-      const rows = await Promise.all((data ?? []).map(async row => {
-        if (!row.image_path) return { ...row, image_path: null };
+    let active = true;
+    let rows: PublishedContent[] = [];
+    const refreshImages = async () => {
+      const freshRows = await Promise.all(rows.map(async row => {
+        if (!row.image_path) return { ...row, image_url: null };
         const { data: signed } = await client.storage.from("site-media").createSignedUrl(row.image_path, 3600);
-        return { ...row, image_path: signed?.signedUrl ?? null };
+        return { ...row, image_url: signed?.signedUrl ?? null };
       }));
-      setPublished(rows);
+      if (active) setPublished(freshRows);
+    };
+    client.from("content").select("id,kind,title,body,image_path").eq("published", true).order("created_at", { ascending: false }).then(({ data }) => {
+      rows = data ?? [];
+      if (active) setPublished(rows.map(row => ({ ...row, image_url: null })));
+      void refreshImages();
     });
+    const refreshTimer = window.setInterval(() => void refreshImages(), 45 * 60 * 1000);
+    return () => { active = false; window.clearInterval(refreshTimer); };
   }, []);
 
   async function sendPrayer(e: React.FormEvent<HTMLFormElement>) {
@@ -50,7 +59,8 @@ export default function Home() {
     if (!prayer.trim() || prayerLoading) return;
     setPrayerLoading(true); setPrayerError("");
     try {
-      const response = await fetch("/api/prayer-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: prayer, confidential }) });
+      const website = String(new FormData(e.currentTarget).get("website") ?? "");
+      const response = await fetch("/api/prayer-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: prayer, confidential, website }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Não foi possível enviar agora.");
       setPrayerSent(true); setPrayer("");
@@ -106,17 +116,17 @@ export default function Home() {
     <section className="events content-wrap" id="eventos">
       <div className="section-heading"><p className="eyebrow"><span>02 / AGENDA</span></p><span className="heading-aside">{month}</span></div>
       <div className="section-title-row"><h2>Eventos</h2><span className="section-rule" /></div>
-      <div className="event-list">{events.length ? events.map((event, index) => { const date = eventDateParts(event.body.date); return <article className={`event-row ${index === 2 ? "event-highlight" : ""}`} key={event.id}>{event.image_path && <div className="event-cover"><img src={event.image_path} alt={`Imagem de ${event.title}`} loading="lazy" /></div>}<div className="event-date"><strong>{event.body.day || date.day || "—"}</strong><span>{event.body.month || date.month || "DATA"}</span></div><div className="event-details"><span className="event-meta">{formatTime(event.body.time) || "Horário a confirmar"} <i /> {event.body.location || "AD Lago"}</span><h3>{event.title}</h3>{event.body.description && <p>{event.body.description}</p>}</div><span className="event-category">{event.body.category || "Evento"}</span>{event.body.link && <a className="event-link" href={event.body.link} target="_blank" rel="noreferrer" aria-label={`Mais informações: ${event.title}`}><ArrowRight size={14} /></a>}</article>; }) : <article className="event-row event-empty"><CalendarDays size={18} /><div className="event-details"><span className="event-meta">AGENDA AD LAGO</span><h3>Novos encontros serão anunciados em breve</h3></div></article>}</div>
+      <div className="event-list">{events.length ? events.map((event, index) => { const date = eventDateParts(event.body.date); return <article className={`event-row ${index === 2 ? "event-highlight" : ""}`} key={event.id}>{event.image_url && <div className="event-cover"><img src={event.image_url} alt={`Imagem de ${event.title}`} loading="lazy" /></div>}<div className="event-date"><strong>{event.body.day || date.day || "—"}</strong><span>{event.body.month || date.month || "DATA"}</span></div><div className="event-details"><span className="event-meta">{formatTime(event.body.time) || "Horário a confirmar"} <i /> {event.body.location || "AD Lago"}</span><h3>{event.title}</h3>{event.body.description && <p>{event.body.description}</p>}</div><span className="event-category">{event.body.category || "Evento"}</span>{event.body.link && <a className="event-link" href={event.body.link} target="_blank" rel="noreferrer" aria-label={`Mais informações: ${event.title}`}><ArrowRight size={14} /></a>}</article>; }) : <article className="event-row event-empty"><CalendarDays size={18} /><div className="event-details"><span className="event-meta">AGENDA AD LAGO</span><h3>Novos encontros serão anunciados em breve</h3></div></article>}</div>
     </section>
 
     <section className="messages content-wrap" id="mensagens">
       <div className="section-heading"><p className="eyebrow"><span>03 / PALAVRA</span></p><a className="heading-aside" href={currentYoutube} target="_blank" rel="noreferrer">Culto e mensagens <ArrowRight size={11} /></a></div>
       <div className="section-title-row"><h2>Última Mensagem Ministrada</h2></div>
-      <div className="sermon-list">{sermons.length ? sermons.map(sermon => <article className="sermon-card" key={sermon.id}><a className="sermon-image" href={sermon.body.link || currentYoutube} target="_blank" rel="noreferrer" style={sermon.image_path ? { backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.58),transparent 70%),url('${sermon.image_path}')` } : undefined}><span className="sermon-play"><Play fill="currentColor" size={20} /></span><span className="sermon-series">MENSAGEM AD LAGO</span></a><div className="sermon-info"><div><h3>{sermon.title}</h3><p>{sermon.body.description || "Uma mensagem para edificar sua semana."}</p></div><a href={sermon.body.link || currentYoutube} target="_blank" rel="noreferrer">Assistir <ArrowRight size={14} /></a></div></article>) : <article className="sermon-card"><a className="sermon-image sermon-placeholder" href={currentYoutube} target="_blank" rel="noreferrer"><span className="sermon-play"><Play fill="currentColor" size={20} /></span><span className="sermon-series">CANAL OFICIAL · AD LAGO</span></a><div className="sermon-info"><div><h3>Acompanhe as mensagens da AD Lago</h3><p>Palavra e esperança para sua semana.</p></div><a href={currentYoutube} target="_blank" rel="noreferrer">Assistir <ArrowRight size={14} /></a></div></article>}</div>
+      <div className="sermon-list">{sermons.length ? sermons.map(sermon => <article className="sermon-card" key={sermon.id}><a className="sermon-image" href={sermon.body.link || currentYoutube} target="_blank" rel="noreferrer" style={sermon.image_url ? { backgroundImage: `linear-gradient(0deg,rgba(0,0,0,.58),transparent 70%),url('${sermon.image_url}')` } : undefined}><span className="sermon-play"><Play fill="currentColor" size={20} /></span><span className="sermon-series">MENSAGEM AD LAGO</span></a><div className="sermon-info"><div><h3>{sermon.title}</h3><p>{sermon.body.description || "Uma mensagem para edificar sua semana."}</p></div><a href={sermon.body.link || currentYoutube} target="_blank" rel="noreferrer">Assistir <ArrowRight size={14} /></a></div></article>) : <article className="sermon-card"><a className="sermon-image sermon-placeholder" href={currentYoutube} target="_blank" rel="noreferrer"><span className="sermon-play"><Play fill="currentColor" size={20} /></span><span className="sermon-series">CANAL OFICIAL · AD LAGO</span></a><div className="sermon-info"><div><h3>Acompanhe as mensagens da AD Lago</h3><p>Palavra e esperança para sua semana.</p></div><a href={currentYoutube} target="_blank" rel="noreferrer">Assistir <ArrowRight size={14} /></a></div></article>}</div>
     </section>
 
     <section className="connection content-wrap" id="oracao">
-      <article className="prayer-card"><p className="prayer-kicker"><i /> INTERCESSÃO &amp; CUIDADO <Heart size={13} /></p><h2>Podemos orar por você hoje?</h2><p>Nossa equipe pastoral e círculo de intercessão recebem seu pedido com confidencialidade e amor fraternal.</p>{prayerSent ? <div className="form-success" role="status"><Heart size={16} /> Obrigado por compartilhar. Estamos com você em oração.</div> : !prayerOpen ? <button className="prayer-open" onClick={() => setPrayerOpen(true)}><Heart size={14} />Enviar Pedido de Oração</button> : <form className="prayer-form" onSubmit={sendPrayer}><label className="sr-only" htmlFor="prayer">Seu pedido de oração</label><textarea id="prayer" required maxLength={5000} value={prayer} onChange={e => setPrayer(e.target.value)} placeholder="Escreva seu pedido de oração..." rows={3} /><label className="check-row"><input type="checkbox" checked={confidential} onChange={e => setConfidential(e.target.checked)} /> Manter meu pedido confidencial</label>{prayerError && <p className="form-error" role="alert">{prayerError}</p>}<div className="prayer-form-actions"><button className="prayer-open" disabled={prayerLoading} type="submit">{prayerLoading ? "Enviando…" : "Enviar pedido"} <ArrowRight size={14} /></button><button className="prayer-cancel" type="button" onClick={() => { setPrayerOpen(false); setPrayerError(""); }}>Cancelar</button></div></form>}</article>
+      <article className="prayer-card"><p className="prayer-kicker"><i /> INTERCESSÃO &amp; CUIDADO <Heart size={13} /></p><h2>Podemos orar por você hoje?</h2><p>Nossa equipe pastoral e círculo de intercessão recebem seu pedido com confidencialidade e amor fraternal.</p>{prayerSent ? <div className="form-success" role="status"><Heart size={16} /> Obrigado por compartilhar. Estamos com você em oração.</div> : !prayerOpen ? <button className="prayer-open" onClick={() => setPrayerOpen(true)}><Heart size={14} />Enviar Pedido de Oração</button> : <form className="prayer-form" onSubmit={sendPrayer}><label className="sr-only" htmlFor="website">Deixe este campo vazio</label><input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1 }} /><label className="sr-only" htmlFor="prayer">Seu pedido de oração</label><textarea id="prayer" required maxLength={5000} value={prayer} onChange={e => setPrayer(e.target.value)} placeholder="Escreva seu pedido de oração..." rows={3} /><label className="check-row"><input type="checkbox" checked={confidential} onChange={e => setConfidential(e.target.checked)} /> Manter meu pedido confidencial</label>{prayerError && <p className="form-error" role="alert">{prayerError}</p>}<div className="prayer-form-actions"><button className="prayer-open" disabled={prayerLoading} type="submit">{prayerLoading ? "Enviando…" : "Enviar pedido"} <ArrowRight size={14} /></button><button className="prayer-cancel" type="button" onClick={() => { setPrayerOpen(false); setPrayerError(""); }}>Cancelar</button></div></form>}</article>
       <a className="contact-card" href={siteInfo.whatsapp ? `https://wa.me/${siteInfo.whatsapp.replace(/\D/g, "")}` : currentInstagram} target="_blank" rel="noreferrer"><span className="contact-icon">◎</span><span><b>Precisa conversar?</b><small>Canal direto com nossa equipe</small></span><strong>Falar agora <ArrowRight size={12} /></strong></a>
     </section>
 

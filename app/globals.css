@@ -77,62 +77,69 @@ body{background:#08090b;color:#f0f0f0}.hero{height:auto;min-height:780px;max-hei
 /* Mobile readability: keep supporting copy and controls comfortably legible. */
 @media(max-width:700px){
   body{font-size:16px}
-  .nav-links a{font-size:14px}
-  .live-pill{font-size:12px}
-  .hero-kicker{font-size:10px;letter-spacing:1.4px}
-  .hero-content>p:not(.hero-kicker){font-size:15px;line-height:1.65}
-  .button{font-size:14px;min-height:44px}
-  .hero-actions .button{min-height:44px;padding:10px 7px;font-size:12px;gap:5px}
-  .quick-info .service-card{min-height:96px;padding:13px}
-  .quick-info .service-card .service-day{font-size:10px;letter-spacing:.7px}
-  .quick-info .service-card .service-day small{font-size:9px}
-  .quick-info .service-card b{font-size:21px}
-  .quick-info .service-card>small{font-size:11px}
-  .quick-info-secondary>a{display:grid;grid-template-columns:max-content minmax(0,1fr);min-height:62px;gap:5px 9px;align-items:center}
-  .quick-info-secondary .quick-label{font-size:10px;letter-spacing:.7px}
-  .quick-info-secondary b{font-size:13px}
-  .quick-info-secondary small{grid-column:2;margin:0;font-size:11px;white-space:normal}
-  .eyebrow{font-size:10px;letter-spacing:1.4px}
-  .heading-aside{font-size:11px}
-  .section-copy>p:not(.eyebrow),.prayer-inner>div>p:not(.eyebrow){font-size:15px;line-height:1.7}
-  .section-title-row h2{font-size:20px;line-height:1.35}
-  .identity-card h2{font-size:19px;line-height:1.4}
-  .identity-card>p{font-size:13px;line-height:1.65}
-  .identity-card blockquote{font-size:13px;line-height:1.55}
-  .identity-card blockquote small{font-size:9px;letter-spacing:.7px}
-  .values span{font-size:11px}
-  .values b{font-size:17px}
-  .values small{font-size:12px}
-  .image-caption{font-size:10px;line-height:1.5}
-  .event-meta{font-size:12px;gap:6px;line-height:1.45;flex-wrap:wrap}
-  .event-date{font-size:14px}
-  .event-date span{font-size:11px}
-  .event-details h3{font-size:15px;line-height:1.35}
-  .event-details p{font-size:13px;line-height:1.55}
-  .event-empty .event-details h3{font-size:14px;line-height:1.4}
-  .event-date strong{font-size:17px}
-  .event-date span{font-size:10px}
-  .event-category{font-size:11px}
-  .sermon-series{font-size:10px;padding:6px 8px}
-  .sermon-info{padding:13px 12px}
-  .sermon-info h3{font-size:15px;line-height:1.35}
-  .sermon-info p{font-size:13px;line-height:1.55}
-  .sermon-info a{font-size:13px}
-  .prayer-card{padding:18px 16px 16px}
-  .prayer-kicker{font-size:11px;letter-spacing:1px}
-  .prayer-card h2{font-size:22px;line-height:1.3}
-  .prayer-card>p:not(.prayer-kicker){font-size:14px;line-height:1.65}
-  .prayer-open{min-height:44px;font-size:14px}
+  .nav-links a{min-height:48px;padding:14px 10px;font-size:16px}
+  .menu-toggle{width:48px;height:48px;margin-right:0}
+  .live-pill{min-height:48px;font-size:14px}
+  .hero-kicker{font-size:12px;letter-spacing:1.2px}
+  .hero-content>p:not(.hero-kicker){font-size:16px;line-height:1.6}
+  .button{font-size:16px;min-height:48px}
+  .hero-actions .button{min-height:48px;padding:10px 7px;font-size:14px;gap:5px}
+  .quick-info .service-card{min-height:104px;padding:14px}
+  .quick-info .service-card .service-day{font-size:12px;letter-spacing:.5px}
+  .quick-info .service-card .service-day small{font-size:10px}
+  .quick-info .service-card b{font-size:24px}
+  .quick-info .service-card>small{font-size:13px}
+  .quick-info-secondary>a{display:grid;grid-template-columns:max-content minmax(0,1fr);min-height:72px;gap:6px 9px;align-items:center}
+  .quick-info-secondary .quick-label{font-size:12px;letter-spacing:.5px}
+  .quick-info-secondary b{font-size:15px;line-height:1.4}
+  .quick-info-secondary small{grid-column:2;margin:0;font-size:13px;white-space:normal}
+  .eyebrow{font-size:12px;letter-spacing:1.2px}
+  .heading-aside{font-size:13px;white-space:normal;text-align:right}
+  .section-copy>p:not(.eyebrow),.prayer-inner>div>p:not(.eyebrow){font-size:16px;line-height:1.6}
+  .section-title-row h2{font-size:22px;line-height:1.3}
+  .identity-card h2{font-size:21px;line-height:1.35}
+  .identity-card>p{font-size:14px;line-height:1.6}
+  .identity-card blockquote{font-size:15px;line-height:1.5}
+  .identity-card blockquote small{font-size:11px;letter-spacing:.6px}
+  .values span{font-size:12px}
+  .values b{font-size:19px}
+  .values small{font-size:13px}
+  .image-caption{font-size:12px;line-height:1.5}
+  .event-meta{font-size:14px;gap:6px;line-height:1.4;flex-wrap:wrap}
+  .event-date{font-size:16px}
+  .event-date span{font-size:12px}
+  .event-details h3{font-size:16px;line-height:1.3}
+  .event-details p{font-size:14px;line-height:1.5}
+  .event-empty .event-details h3{font-size:15px;line-height:1.4}
+  .event-date strong{font-size:18px}
+  .event-category{font-size:12px}
+  .event-row:has(.event-cover){grid-template-columns:42px minmax(0,1fr) 48px;grid-template-rows:124px auto 48px;align-items:center}
+  .event-row:has(.event-cover) .event-date{grid-column:1;grid-row:2}
+  .event-row:has(.event-cover) .event-details{grid-column:2/4;grid-row:2}
+  .event-row:has(.event-cover) .event-category{grid-column:2;grid-row:3;justify-self:start}
+  .event-row:has(.event-cover) .event-link{grid-column:3;grid-row:3;min-width:48px;min-height:48px;display:grid;place-items:center}
+  .sermon-series{font-size:12px;padding:6px 8px}
+  .sermon-info{padding:14px 13px}
+  .sermon-info h3{font-size:17px;line-height:1.3}
+  .sermon-info p{font-size:14px;line-height:1.5}
+  .sermon-info a{min-height:48px;font-size:14px}
+  .prayer-card{padding:20px 17px 18px}
+  .prayer-kicker{font-size:12px;letter-spacing:.8px}
+  .prayer-card h2{font-size:24px;line-height:1.25}
+  .prayer-card>p:not(.prayer-kicker){font-size:16px;line-height:1.55}
+  .prayer-open{min-height:48px;font-size:16px}
   .prayer-form textarea{font-size:16px;line-height:1.5}
-  .check-row{font-size:13px;line-height:1.45}
-  .contact-card{min-height:82px;grid-template-columns:30px minmax(0,1fr) auto;padding:12px;gap:9px}
-  .contact-card b{font-size:13px}
-  .contact-card small{font-size:12px}
-  .contact-card strong{font-size:12px}
-  .footer-brand>p{font-size:14px}
-  .footer-verse{font-size:9px;letter-spacing:1.3px}
-  .footer-address{font-size:11px;line-height:1.6}
-  .footer-heading{font-size:11px}
-  .footer-column{font-size:13px;line-height:1.65}
-  .footer-bottom{font-size:10px;line-height:1.5}
+  .check-row{font-size:14px;line-height:1.4}
+  .contact-card{min-height:88px;grid-template-columns:30px minmax(0,1fr) auto;padding:12px;gap:9px}
+  .contact-card b{font-size:15px}
+  .contact-card small{font-size:13px}
+  .contact-card strong{min-height:48px;display:inline-flex;align-items:center;font-size:14px}
+  .footer-brand>p{font-size:16px}
+  .brand-footer small{font-size:8px;letter-spacing:1.8px}
+  .footer-verse{font-size:11px;letter-spacing:1px}
+  .footer-address{font-size:12px;line-height:1.55}
+  .footer-heading{font-size:12px}
+  .footer-column{font-size:14px;line-height:1.55}
+  .footer-bottom{font-size:11px;line-height:1.45}
+  .social-links a{min-width:48px;min-height:48px;display:grid;place-items:center}
 }
